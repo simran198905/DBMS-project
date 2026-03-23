@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Travel History</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .history-container {
+      width: 90%;
+      max-width: 900px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .trip-card {
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+      background: #f9f9ff;
+    }
+
+    .trip-card h3 {
+      margin-top: 0;
+      color: #2575fc;
+    }
+
+    .place-item {
+      margin-left: 20px;
+      padding: 8px;
+      border-left: 4px solid #6a11cb;
+      margin-top: 8px;
+      background: #f3f0ff;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="history-container">
+  <h2>My Travel History</h2>
+  <div id="history"></div>
+</div>
+
+<script>
+async function loadHistory() {
+  try {
+    const res = await fetch("http://127.0.0.1:3000/travelHistory");
+    const data = await res.json();
+
+    const historyDiv = document.getElementById("history");
+
+    if (data.length === 0) {
+      historyDiv.innerHTML = "<p>No trips found.</p>";
+      return;
+    }
+
+    const trips = {};
+
+    data.forEach(row => {
+      if (!trips[row.trip_id]) {
+        trips[row.trip_id] = {
+          trip_name: row.trip_name,
+          start_date: row.start_date,
+          end_date: row.end_date,
+          total_cost: row.total_cost,
+          places: []
+        };
+      }
+
+      if (row.place_id) {
+        trips[row.trip_id].places.push({
+          place_name: row.place_name,
+          city: row.city,
+          country: row.country,
+          description: row.description
+        });
+      }
+    });
+
+    let html = "";
+
+    for (const tripId in trips) {
+      const trip = trips[tripId];
+
+      html += `
+        <div class="trip-card">
+          <h3>${trip.trip_name}</h3>
+          <p><strong>Start:</strong> ${String(trip.start_date).split("T")[0]}</p>
+          <p><strong>End:</strong> ${String(trip.end_date).split("T")[0]}</p>
+          <p><strong>Total Cost:</strong> ₹${trip.total_cost}</p>
+          <h4>Places Visited:</h4>
+      `;
+
+      if (trip.places.length === 0) {
+        html += `<p>No places added yet.</p>`;
+      } else {
+        trip.places.forEach(place => {
+          html += `
+            <div class="place-item">
+              <strong>${place.place_name}</strong> - ${place.city}, ${place.country}<br>
+              <small>${place.description}</small>
+            </div>
+          `;
+        });
+      }
+
+      html += `</div>`;
+    }
+
+    historyDiv.innerHTML = html;
+
+  } catch (error) {
+    console.error(error);
+    document.getElementById("history").innerHTML = "<p>Failed to load history.</p>";
+  }
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>

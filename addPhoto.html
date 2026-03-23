@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Photo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>Upload Photo</h2>
+
+  <form id="photoForm" enctype="multipart/form-data">
+    <input type="number" id="place_id" placeholder="Place ID" required>
+    <input type="text" id="caption" placeholder="Caption" required>
+    <input type="file" id="photo" required>
+    <button type="submit">Upload Photo</button>
+  </form>
+
+  <p id="message"></p>
+</div>
+
+<script>
+document.getElementById("photoForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const formData = new FormData();
+  formData.append("place_id", document.getElementById("place_id").value);
+  formData.append("caption", document.getElementById("caption").value);
+  formData.append("photo", document.getElementById("photo").files[0]);
+
+  try {
+    const res = await fetch("http://127.0.0.1:3000/addPhoto", {
+      method: "POST",
+      body: formData
+    });
+
+    const msg = await res.text();
+    document.getElementById("message").innerText = msg;
+  } catch (error) {
+    console.error(error);
+    document.getElementById("message").innerText = "Something went wrong";
+  }
+});
+</script>
+
+</body>
+</html>

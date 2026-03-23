@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Trip</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Add Trip</h2>
+
+    <form id="tripForm">
+      <input type="number" id="user_id" placeholder="User ID" required>
+      <input type="text" id="trip_name" placeholder="Trip Name" required>
+      <input type="date" id="start_date" required>
+      <input type="date" id="end_date" required>
+      <input type="number" id="total_cost" placeholder="Cost" required>
+      <button type="submit">Add Trip</button>
+    </form>
+
+    <p id="message"></p>
+    <a href="index.html">Back</a>
+  </div>
+
+  <script>
+    document.getElementById("tripForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const data = {
+        user_id: document.getElementById("user_id").value,
+        trip_name: document.getElementById("trip_name").value,
+        start_date: document.getElementById("start_date").value,
+        end_date: document.getElementById("end_date").value,
+        total_cost: document.getElementById("total_cost").value
+      };
+
+      try {
+        const res = await fetch("http://127.0.0.1:3000/addTrip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const msg = await res.text();
+        document.getElementById("message").innerText = msg;
+      } catch (error) {
+        console.error(error);
+        document.getElementById("message").innerText = "Something went wrong";
+      }
+    });
+  </script>
+</body>
+</html>
